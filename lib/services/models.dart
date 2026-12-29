@@ -117,8 +117,9 @@ class ModelStore {
   }
 
   Future<bool> _valid(File file, ModelFile entry) async {
-    if (!await file.exists() || await file.length() != entry.bytes)
+    if (!await file.exists() || await file.length() != entry.bytes) {
       return false;
+    }
     final stamp = await file.lastModified();
     if (_verified[file.path] == stamp) return true;
     final name = file.path;
@@ -178,15 +179,17 @@ class ModelStore {
             var uri = Uri.parse(url);
             for (var hop = 0; hop <= 6; hop++) {
               token.check();
-              if (uri.scheme != 'https' || uri.userInfo.isNotEmpty)
+              if (uri.scheme != 'https' || uri.userInfo.isNotEmpty) {
                 throw const BriefError('模型下载地址无效。');
+              }
               final req = await client
                   .getUrl(uri)
                   .timeout(const Duration(seconds: 30));
               req.followRedirects = false;
               req.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
-              if (start > 0)
+              if (start > 0) {
                 req.headers.set(HttpHeaders.rangeHeader, 'bytes=$start-');
+              }
               final response = await req.close().timeout(
                 const Duration(seconds: 45),
               );

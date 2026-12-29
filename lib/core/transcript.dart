@@ -81,8 +81,9 @@ List<Cue> biliCues(Object? json) {
     if (row is! Map || row['content'] is! String) continue;
     final start = double.tryParse('${row["from"]}');
     final end = double.tryParse('${row["to"]}');
-    if (start == null || end == null || !start.isFinite || !end.isFinite)
+    if (start == null || end == null || !start.isFinite || !end.isFinite) {
       continue;
+    }
     result.add(
       Cue(
         (start * 1000).round(),

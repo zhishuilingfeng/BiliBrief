@@ -45,8 +45,12 @@ class Reader extends StatelessWidget {
     final ref = note.video.ref;
     if (ref != null) {
       try {
-        if (await launchUrl(ref.link(ms), mode: LaunchMode.externalApplication))
+        if (await launchUrl(
+          ref.link(ms),
+          mode: LaunchMode.externalApplication,
+        )) {
           return;
+        }
       } on Object {
         /* see below */
       }

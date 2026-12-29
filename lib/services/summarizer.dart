@@ -149,8 +149,9 @@ class LocalWriter {
         if (value is! String || value.trim().isEmpty) continue;
         final v = _line(value, condensedText);
         if (points.every((s) => similarity(s, v) < 0.72) &&
-            similarity(v, lead) < 0.88)
+            similarity(v, lead) < 0.88) {
           points.add(v);
+        }
         if (points.length >= n) break;
       }
       if (points.isEmpty) points.add(condensed.first.text);
@@ -230,8 +231,9 @@ class LocalWriter {
     );
     if (v.length < 3 ||
         RegExp(r'(.{2,12})\1{3,}').hasMatch(v) ||
-        v.contains('<|'))
+        v.contains('<|')) {
       return representative(fallback);
+    }
     return v;
   }
 }

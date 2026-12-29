@@ -76,8 +76,9 @@ class BiliClient {
       ref.id.startsWith('BV') ? {'bvid': ref.id} : {'aid': ref.id.substring(2)},
     );
     final bvid = data['bvid'];
-    if (bvid is! String || !VideoRef(bvid).valid)
+    if (bvid is! String || !VideoRef(bvid).valid) {
       throw const BriefError('无效的视频信息。');
+    }
     final parts = <VideoPart>[];
     for (final item in _list(data['pages'])) {
       if (item['cid'] is! int || item['page'] is! int) continue;
@@ -128,8 +129,9 @@ class BiliClient {
     final tracks = [...video.tracks];
     try {
       final player = await _api('/x/player/v2', video.params);
-      if (player['subtitle'] is Map)
+      if (player['subtitle'] is Map) {
         tracks.addAll(_list(player['subtitle']['subtitles']));
+      }
     } on Cancelled {
       rethrow;
     } on Object {

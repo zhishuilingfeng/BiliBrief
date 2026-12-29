@@ -52,8 +52,10 @@ Note importMarkdown(String raw) {
   const error = BriefError('请选择由拾帧导出的 Markdown 笔记。');
   if (raw.length > 2 * 1024 * 1024) throw error;
   final lines = raw.replaceFirst('\uFEFF', '').split(RegExp(r'\r?\n'));
-  if (!lines.first.startsWith('# ') || !lines.contains('<!-- BiliBrief 1 -->'))
+  if (!lines.first.startsWith('# ') ||
+      !lines.contains('<!-- BiliBrief 1 -->')) {
     throw error;
+  }
   final title = _plain(lines.first.substring(2));
   String by = '', lead = '', section = '';
   VideoRef? ref;
@@ -83,8 +85,9 @@ Note importMarkdown(String raw) {
       final time = parseTime(m[1] ?? m[2]!);
       if (time == null ||
           time > maxVideoMs ||
-          timeline.isNotEmpty && time < timeline.last.ms)
+          timeline.isNotEmpty && time < timeline.last.ms) {
         throw error;
+      }
       timeline.add(Highlight(time, _plain(m[3]!)));
     }
   }
@@ -92,8 +95,9 @@ Note importMarkdown(String raw) {
       lead.isEmpty ||
       points.isEmpty ||
       points.length > 100 ||
-      timeline.length > 500)
+      timeline.length > 500) {
     throw error;
+  }
   return Note(
     id: Note.newId(),
     video: VideoInfo(title: title, by: by, ref: ref),

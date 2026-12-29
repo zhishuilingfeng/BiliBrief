@@ -5,10 +5,11 @@ import 'package:bilibrief/core/models.dart';
 import 'package:bilibrief/services/models.dart';
 
 Future<void> main(List<String> args) async {
-  if (args.length < 2)
+  if (args.length < 2) {
     throw ArgumentError(
       'dart run tool/check_speech.dart models/ mono16k.pcm [rate] [channels]',
     );
+  }
   final store = ModelStore(Directory(args[0]));
   final file = File(args[1]);
   final text = await transcribe(

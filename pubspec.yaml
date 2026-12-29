@@ -19,7 +19,6 @@ dependencies:
   llamadart_llama_cpp_flutter: 0.38.0
   path: ^1.9.1
   path_provider: ^2.1.7
-  phosphor_flutter: 2.1.0
   sherpa_onnx: 2.0.4
   url_launcher: ^6.3.3
 
@@ -39,3 +38,9 @@ hooks:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icons/LICENSE
+  fonts:
+    - family: Phosphor
+      fonts:
+        - asset: assets/icons/Phosphor.ttf

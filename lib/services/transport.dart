@@ -80,8 +80,9 @@ class BiliHttp implements VideoTransport {
     final response = await _get(url, follow: false);
     final to = response.headers.value('location');
     await response.listen(null).cancel();
-    if (!response.isRedirect || to == null)
+    if (!response.isRedirect || to == null) {
       throw const BriefError('无法解析短链接，请复制完整视频网址。');
+    }
     return url.resolve(to);
   }
 
@@ -91,8 +92,9 @@ class BiliHttp implements VideoTransport {
     final data = BytesBuilder(copy: false);
     await for (final chunk in response.timeout(_timeout)) {
       token.check();
-      if (data.length + chunk.length > 8 * 1024 * 1024)
+      if (data.length + chunk.length > 8 * 1024 * 1024) {
         throw const BriefError('字幕或视频信息过大。');
+      }
       data.add(chunk);
     }
     final obj = jsonDecode(utf8.decode(data.takeBytes()));
@@ -124,8 +126,9 @@ class BiliHttp implements VideoTransport {
           return chunk;
         }),
       );
-      if (n == 0 || total > 0 && n != total)
+      if (n == 0 || total > 0 && n != total) {
         throw const BriefError('音轨不完整，请重试。');
+      }
     } finally {
       await sink.close();
     }

@@ -38,20 +38,23 @@ VideoRef? refFromUrl(Uri uri) {
   if (!isBiliLink(uri)) return null;
   final path = uri.pathSegments.where((v) => v.isNotEmpty).toList();
   if (uri.host == 'b23.tv' || uri.host == 'bili2233.cn') {
-    if (path.length == 1 && _bare.hasMatch(path[0]))
+    if (path.length == 1 && _bare.hasMatch(path[0])) {
       return _ref(path[0], uri.queryParameters['p']);
+    }
     return null;
   }
-  if (path.length < 2 || path.first != 'video' || !_bare.hasMatch(path[1]))
+  if (path.length < 2 || path.first != 'video' || !_bare.hasMatch(path[1])) {
     return null;
+  }
   return _ref(path[1], uri.queryParameters['p']);
 }
 
 typedef Redirect = Future<Uri> Function(Uri uri);
 Future<VideoRef> resolveVideo(String raw, Redirect follow) async {
   final text = raw.trim();
-  if (text.isEmpty || text.length > 4096)
+  if (text.isEmpty || text.length > 4096) {
     throw const BriefError('请粘贴 B 站视频链接、分享内容或 BV 号。');
+  }
   final bare = _bare.firstMatch(text);
   if (bare != null) return _ref(bare[1]!, bare[2]);
   final source =
@@ -63,8 +66,9 @@ Future<VideoRef> resolveVideo(String raw, Redirect follow) async {
     var uri = Uri.tryParse(input);
     if (uri == null || !isBiliLink(uri)) continue;
     for (var i = 0; i <= 4; i++) {
-      if (uri == null || !isBiliLink(uri))
+      if (uri == null || !isBiliLink(uri)) {
         throw const BriefError('短链接指向站外，已停止访问。');
+      }
       final ref = refFromUrl(uri);
       if (ref != null) return ref;
       if (i == 4 || (uri.host != 'b23.tv' && uri.host != 'bili2233.cn')) break;

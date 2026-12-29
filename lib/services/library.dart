@@ -10,8 +10,9 @@ class Shelf {
   final Directory folder;
   int unreadable = 0;
   File _file(String id) {
-    if (!RegExp(r'^\d{12,20}$').hasMatch(id))
+    if (!RegExp(r'^\d{12,20}$').hasMatch(id)) {
       throw const BriefError('无效的笔记编号。');
+    }
     return File(p.join(folder.path, '$id.json'));
   }
 
@@ -30,8 +31,9 @@ class Shelf {
     await for (final item in folder.list(followLinks: false)) {
       if (item is! File || !item.path.endsWith('.json')) continue;
       try {
-        if (await item.length() > 16 * 1024 * 1024)
+        if (await item.length() > 16 * 1024 * 1024) {
           throw const FormatException();
+        }
         final note = Note.decode(await item.readAsString());
         if (_file(note.id).path != item.path) throw const FormatException();
         entries.add(note);

@@ -48,8 +48,9 @@ class BriefTask {
 
   Future<void> prepare(Model model) async {
     token.check();
-    if (!models.installed(model) && !await requestDownload(model))
+    if (!models.installed(model) && !await requestDownload(model)) {
       throw const Cancelled();
+    }
     await models.ensure(model, token, progress);
   }
 
@@ -98,14 +99,16 @@ class BriefTask {
       progress('查找公开字幕', null);
       final track = await client.captions(video);
       token.check();
-      if (track != null)
+      if (track != null) {
         return await finish(
           video.info,
           Transcript(track.cues),
           '字幕 · ${track.language}',
         );
-      if (video.info.duration > maxVideoMs)
+      }
+      if (video.info.duration > maxVideoMs) {
         throw const BriefError('视频超过 6 小时，建议分段导入。');
+      }
       progress('未取得字幕，准备本机转写', null);
       await prepare(Model.speech);
       final urls = await client.audioTracks(video);
@@ -123,8 +126,9 @@ class BriefTask {
     final ext = p.extension(filename).toLowerCase().replaceFirst('.', '');
     final title = cleanLine(p.basenameWithoutExtension(filename));
     if (['md', 'srt', 'vtt', 'txt', 'json'].contains(ext)) {
-      if (await file.length() > maxSubtitleBytes)
+      if (await file.length() > maxSubtitleBytes) {
         throw const BriefError('文本文件限 8 MB 以内。');
+      }
       final text = await file.readAsString();
       if (ext == 'md') return importMarkdown(text);
       final transcript = parseTranscript(text, extension: ext);

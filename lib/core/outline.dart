@@ -21,8 +21,9 @@ List<Section> divide(List<Cue> cues, {int budget = 1700, int? desired}) {
       final limit = min(450, budget);
       while (rest.isNotEmpty) {
         var end = min(limit, rest.length);
-        if (end < rest.length && (rest.codeUnitAt(end) & 0xfc00) == 0xdc00)
+        if (end < rest.length && (rest.codeUnitAt(end) & 0xfc00) == 0xdc00) {
           end--;
+        }
         final part = rest.substring(0, end).trim();
         if (part.isNotEmpty) {
           atoms.add(Section(cue.start, part));
@@ -76,7 +77,9 @@ Set<String> _terms(String line) {
       if (w.length > 1) tokens.add(w);
       continue;
     }
-    for (var i = 1; i < w.length; i++) tokens.add(w.substring(i - 1, i + 1));
+    for (var i = 1; i < w.length; i++) {
+      tokens.add(w.substring(i - 1, i + 1));
+    }
   }
   return tokens;
 }
@@ -127,8 +130,9 @@ List<Highlight> uniqueMoments(List<Highlight> all, {int limit = 12}) {
   final items = <Highlight>[];
   for (final item in all) {
     if (items.isNotEmpty && items.last.ms == item.ms) continue;
-    if (items.isNotEmpty && similarity(items.last.text, item.text) > 0.84)
+    if (items.isNotEmpty && similarity(items.last.text, item.text) > 0.84) {
       continue;
+    }
     items.add(item);
   }
   if (items.length <= limit) return items;
@@ -149,8 +153,9 @@ Summary extract(List<Cue> cues, {required bool timed}) {
       : sections.map((s) => representative(s.text));
   final selected = <String>[];
   for (final text in candidates) {
-    if (selected.every((prev) => similarity(prev, text) < 0.65))
+    if (selected.every((prev) => similarity(prev, text) < 0.65)) {
       selected.add(text);
+    }
     if (selected.length >= 6) break;
   }
   final lead = representative(selected.join('。'));

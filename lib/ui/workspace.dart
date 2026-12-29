@@ -71,8 +71,9 @@ class _WorkspaceState extends State<Workspace> {
         if (mounted && value != null) _shared(value);
       }
       notes = await shelf.read();
-      if (shelf.unreadable > 0)
+      if (shelf.unreadable > 0) {
         notice('有 ${shelf.unreadable} 篇笔记暂时无法读取，原文件已保留');
+      }
       if (await scratch.exists()) {
         await for (final folder in scratch.list(followLinks: false)) {
           if (folder is Directory &&
@@ -219,7 +220,9 @@ class _WorkspaceState extends State<Workspace> {
           : null;
       try {
         final file = File(path ?? p.join(temp!.path, 'input'));
-        if (path == null) await f.readAsByteStream().cast<List<int>>().pipe(file.openWrite());
+        if (path == null) {
+          await f.readAsByteStream().cast<List<int>>().pipe(file.openWrite());
+        }
         if (!mounted) return;
         if (install) {
           await _run((job) async {
@@ -236,13 +239,15 @@ class _WorkspaceState extends State<Workspace> {
                 '关联输入框中的视频？',
                 '选择关联会向 B 站查询视频信息，让字幕时间点可以跳回原视频。取消则仅导入本地文稿。',
                 '关联视频',
-              ))
+              )) {
             url = input.text;
+          }
           await _run((job) => job.fromFile(file, f.name, link: url));
         }
       } finally {
-        if (temp != null && await temp.exists())
+        if (temp != null && await temp.exists()) {
           await temp.delete(recursive: true);
+        }
       }
     } on Object {
       notice('无法打开文件，请确认文件可在本机读取。');
@@ -250,15 +255,17 @@ class _WorkspaceState extends State<Workspace> {
   }
 
   Future<void> _delete(Note note) async {
-    if (!await ask(context, '删除这篇笔记？', '笔记和保存的文稿会从本机移除。已导出的文件不受影响。', '删除'))
+    if (!await ask(context, '删除这篇笔记？', '笔记和保存的文稿会从本机移除。已导出的文件不受影响。', '删除')) {
       return;
+    }
     try {
       await shelf.delete(note);
-      if (mounted)
+      if (mounted) {
         setState(() {
           active = null;
           notes.remove(note);
         });
+      }
     } on Object {
       notice('无法删除该笔记');
     }
@@ -270,8 +277,9 @@ class _WorkspaceState extends State<Workspace> {
       '移除 ${m.nameTag}？',
       '将释放 ${formatBytes(store.stored(m))}。下次使用需重新下载，不影响已生成的笔记。',
       '移除',
-    ))
+    )) {
       return;
+    }
     await _run((job) async {
       await store.remove(m);
       return null;
@@ -434,7 +442,7 @@ class _WorkspaceState extends State<Workspace> {
         ),
       );
     }
-    if (showModels)
+    if (showModels) {
       return ModelsPage(
         store: store,
         chosen: model,
@@ -455,8 +463,9 @@ class _WorkspaceState extends State<Workspace> {
           _prefs();
         },
       );
+    }
     final n = active;
-    if (n != null)
+    if (n != null) {
       return Reader(
         n,
         key: ValueKey(n.id),
@@ -472,6 +481,7 @@ class _WorkspaceState extends State<Workspace> {
                 ),
               ),
       );
+    }
     return Compose(
       input: input,
       run: () => _run((job) => job.fromVideo(input.text)),

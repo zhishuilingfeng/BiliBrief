@@ -6,10 +6,11 @@ import 'package:bilibrief/core/models.dart';
 import 'package:bilibrief/services/summarizer.dart';
 
 Future<void> main(List<String> args) async {
-  if (args.isEmpty)
+  if (args.isEmpty) {
     throw ArgumentError(
       'dart run tool/check_ai.dart /path/to/model.gguf [cpu]',
     );
+  }
   final watch = Stopwatch()..start();
   final s =
       await LocalWriter(

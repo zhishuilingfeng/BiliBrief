@@ -113,8 +113,9 @@ List<Cue> _recognize(
   SendPort port,
 ) {
   final rate = audio.rate, channels = audio.channels;
-  if (rate < 8000 || rate > 192000 || channels < 1 || channels > 8)
+  if (rate < 8000 || rate > 192000 || channels < 1 || channels > 8) {
     throw const BriefError('不支持该音轨的采样率或声道数。');
+  }
   final bytesPerFrame = channels * 2;
   final file = File(audio.path);
   final frames = file.lengthSync() ~/ bytesPerFrame;
@@ -185,8 +186,9 @@ List<Cue> _recognize(
                 .text
                 .replaceAll(RegExp(r'<\|[^|]+\|>'), ''),
           );
-          if (text.isNotEmpty)
+          if (text.isNotEmpty) {
             output.add(Cue(from, offset * 1000 ~/ rate, text));
+          }
         } finally {
           stream.free();
         }
