@@ -1,0 +1,79 @@
+name: Build BiliBrief
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Build target
+        type: choice
+        required: true
+        default: all
+        options: [all, windows, android, ios]
+permissions:
+  contents: read
+jobs:
+  package:
+    name: Build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows
+            os: windows-latest
+          - target: android
+            os: ubuntu-latest
+          - target: ios
+            os: macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+        if: inputs.target == 'all' || inputs.target == matrix.target
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        if: matrix.target == 'android' && (inputs.target == 'all' || inputs.target == matrix.target)
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        if: inputs.target == 'all' || inputs.target == matrix.target
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+          cache: true
+      - name: Install locked packages
+        if: inputs.target == 'all' || inputs.target == matrix.target
+        run: flutter pub get --enforce-lockfile
+      - name: Test
+        if: matrix.target == 'android' && (inputs.target == 'all' || inputs.target == matrix.target)
+        run: |
+          flutter analyze --no-pub --no-fatal-infos
+          flutter test --no-pub
+      - name: Build Windows x64
+        if: matrix.target == 'windows' && (inputs.target == 'all' || inputs.target == matrix.target)
+        run: |
+          flutter build windows --release --no-pub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -Type Directory -Path packages
+          Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath packages/BiliBrief-Windows-x64.zip
+      - name: Build Android arm64
+        if: matrix.target == 'android' && (inputs.target == 'all' || inputs.target == matrix.target)
+        run: |
+          flutter build apk --release --no-pub --target-platform android-arm64
+          mkdir -p packages
+          cp build/app/outputs/flutter-apk/app-release.apk packages/BiliBrief-Android-arm64.apk
+      - name: Build unsigned iOS application
+        if: matrix.target == 'ios' && (inputs.target == 'all' || inputs.target == matrix.target)
+        run: |
+          flutter build ios --no-codesign --release --no-pub
+          mkdir -p Payload packages
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          /usr/bin/zip -qry packages/BiliBrief-iOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v7
+        if: inputs.target == 'all' || inputs.target == matrix.target
+        with:
+          name: BiliBrief-${{ matrix.target }}
+          path: packages/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
