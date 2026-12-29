@@ -1,0 +1,40 @@
+name: bilibrief
+description: 拾帧 · 本地生成 B 站视频笔记
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  crypto: ^3.0.8
+  file_picker: 13.6.3
+  llamadart: 0.38.0
+  llamadart_llama_cpp_flutter: 0.38.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  phosphor_flutter: 2.1.0
+  sherpa_onnx: 2.0.4
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+hooks:
+  user_defines:
+    llamadart:
+      llamadart_native_runtimes: [llama_cpp]
+      llamadart_native_backends:
+        platforms:
+          windows: [cpu, vulkan]
+          android: [cpu]
+
+flutter:
+  uses-material-design: true
