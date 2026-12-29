@@ -10,11 +10,12 @@ using Microsoft::WRL::ComPtr;
 
 // Synchronous Media Foundation reads run on a dedicated Dart isolate.
 static int Decode(const wchar_t* input, FILE* output, const wchar_t* stop) {
-  const DWORD audio = MF_SOURCE_READER_FIRST_AUDIO_STREAM;
+  const DWORD audio = static_cast<DWORD>(MF_SOURCE_READER_FIRST_AUDIO_STREAM);
+  const DWORD all = static_cast<DWORD>(MF_SOURCE_READER_ALL_STREAMS);
   ComPtr<IMFSourceReader> reader;
   ComPtr<IMFMediaType> pcm;
   if (FAILED(MFCreateSourceReaderFromURL(input, nullptr, &reader)) ||
-      FAILED(reader->SetStreamSelection(MF_SOURCE_READER_ALL_STREAMS, FALSE)) ||
+      FAILED(reader->SetStreamSelection(all, FALSE)) ||
       FAILED(reader->SetStreamSelection(audio, TRUE)) ||
       FAILED(MFCreateMediaType(&pcm)) ||
       FAILED(pcm->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio)) ||

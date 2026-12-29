@@ -53,7 +53,16 @@ ThemeData briefTheme(Brightness brightness) {
         minimumSize: const Size(40, 48),
         shape: const RoundedRectangleBorder(borderRadius: tiny),
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          fontFamilyFallback: [
+            'Microsoft YaHei UI',
+            'Microsoft YaHei',
+            'PingFang SC',
+            'Noto Sans CJK SC',
+          ],
+        ),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(

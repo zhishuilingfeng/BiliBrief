@@ -294,7 +294,7 @@ class _WorkspaceState extends State<Workspace> {
               .contains(search.toLowerCase()),
         )
         .toList();
-    return ColoredBox(
+    return Material(
       color: context.c.surfaceContainerLow,
       child: SafeArea(
         child: Padding(
@@ -539,7 +539,13 @@ class _WorkspaceState extends State<Workspace> {
                               tooltip: '返回新建笔记',
                             ),
                           if (!wide && !back)
-                            const Brand()
+                            const Expanded(
+                              child: FittedBox(
+                                alignment: Alignment.centerLeft,
+                                fit: BoxFit.scaleDown,
+                                child: Brand(),
+                              ),
+                            )
                           else
                             Expanded(
                               child: Text(
@@ -554,7 +560,6 @@ class _WorkspaceState extends State<Workspace> {
                                 ),
                               ),
                             ),
-                          if (!wide && !back) const Spacer(),
                           if (wide) ...[
                             Icon(
                               IconsB.lockKey,

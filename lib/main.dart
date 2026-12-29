@@ -6,16 +6,26 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import 'services/decoder.dart';
+import 'services/command.dart';
 import 'ui/workspace.dart';
 import 'ui/styles.dart';
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    final root = Directory(
-      p.join((await getApplicationSupportDirectory()).path, 'BiliBrief'),
+    final portable = Directory(
+      p.join(File(Platform.resolvedExecutable).parent.path, 'BiliBrief-data'),
     );
+    final root = Platform.isWindows && await portable.exists()
+        ? portable
+        : Directory(
+            p.join((await getApplicationSupportDirectory()).path, 'BiliBrief'),
+          );
     await root.create(recursive: true);
+    if (Platform.isWindows && args.isNotEmpty && args.first == '--summarize') {
+      final code = await runCommand(root, args.skip(1).toList());
+      exit(code);
+    }
     if (Platform.isIOS &&
         await native.invokeMethod<bool>('localOnly', {'path': root.path}) !=
             true) {
