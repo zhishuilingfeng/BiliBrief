@@ -8,6 +8,12 @@ on:
         required: true
         default: all
         options: [all, windows, android, ios]
+      ios_runner:
+        description: macOS runner for iOS builds
+        type: choice
+        required: false
+        default: macos-latest
+        options: [macos-latest, macos-15, macos-26-intel]
 permissions:
   contents: read
 jobs:
@@ -22,8 +28,9 @@ jobs:
           - target: android
             os: ubuntu-latest
           - target: ios
-            os: macos-latest
-    runs-on: ${{ matrix.os }}
+            os: ${{ inputs.ios_runner || 'macos-latest' }}
+    # Use the Linux queue for empty matrix jobs on single-target builds.
+    runs-on: ${{ (inputs.target == 'all' || inputs.target == matrix.target) && matrix.os || 'ubuntu-latest' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
