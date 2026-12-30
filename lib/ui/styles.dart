@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'icons.dart';
 export 'icons.dart';
@@ -101,7 +101,7 @@ class Brand extends StatelessWidget {
         decoration: BoxDecoration(color: context.c.primary, borderRadius: tiny),
         child: Padding(
           padding: const EdgeInsets.all(7),
-          child: Icon(IconsB.playlist, color: context.c.onPrimary, size: 23),
+          child: Icon(IconsB.video, color: context.c.onPrimary, size: 23),
         ),
       ),
       const SizedBox(width: 11),

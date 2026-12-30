@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/models.dart';
 import 'styles.dart';
@@ -96,6 +96,17 @@ class ModelsPage extends StatelessWidget {
                           : "未下载"}',
                       style: TextStyle(color: c.onSurfaceVariant, height: 1.6),
                     ),
+                    if (m == Model.quality) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        '推荐电脑处理长视频。手机内存有限时，请选轻量或标准总结。',
+                        style: TextStyle(
+                          color: c.onSurfaceVariant,
+                          height: 1.55,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     Wrap(
                       crossAxisAlignment: WrapCrossAlignment.center,

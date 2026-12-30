@@ -28,6 +28,11 @@ key.properties
 .env*
 .local/
 artifacts/
+BiliBrief-data/
+*.pfx
+*.jceks
+*.pkcs12
+*.idsig
 ios/Pods/
 ios/.symlinks/
 ios/Flutter/ephemeral/

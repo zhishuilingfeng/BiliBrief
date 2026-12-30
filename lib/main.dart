@@ -1,7 +1,8 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -12,6 +13,11 @@ import 'ui/styles.dart';
 
 void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(const [
+      'Phosphor Icons',
+    ], await rootBundle.loadString('assets/icons/LICENSE'));
+  });
   try {
     final portable = Directory(
       p.join(File(Platform.resolvedExecutable).parent.path, 'BiliBrief-data'),
@@ -35,6 +41,7 @@ void main(List<String> args) async {
     }
     runApp(BriefApp(home: Workspace(root: root)));
   } on Object {
+    if (Platform.isWindows && args.firstOrNull == '--summarize') exit(1);
     runApp(
       const BriefApp(
         home: Scaffold(body: Center(child: Text('无法打开本地存储，请检查可用空间后重新启动。'))),

@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 @staticIconProvider
 abstract final class IconsB {
-  static const playlist = IconData(0xe6aa, fontFamily: 'Phosphor');
+  static const video = IconData(0xe740, fontFamily: 'Phosphor');
   static const arrowLeft = IconData(0xe058, fontFamily: 'Phosphor');
   static const arrowRight = IconData(0xe06c, fontFamily: 'Phosphor');
   static const arrowsClockwise = IconData(0xe094, fontFamily: 'Phosphor');

@@ -7,10 +7,11 @@ import 'package:bilibrief/services/transport.dart';
 /// Opt-in smoke test, never run in CI. The optional second argument saves an
 /// authorized public speech track to a new file for local integration tests.
 Future<void> main(List<String> args) async {
-  if (args.isEmpty)
+  if (args.isEmpty) {
     throw ArgumentError(
       'dart run tool/check_video.dart <Bilibili URL> [new.m4a]',
     );
+  }
   final token = CancelToken();
   final transport = BiliHttp(token);
   final api = BiliClient(transport);

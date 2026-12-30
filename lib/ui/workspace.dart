@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/example.dart';
@@ -35,7 +35,7 @@ class _WorkspaceState extends State<Workspace> {
   List<Note> notes = [];
   Note? active;
   bool showModels = false, cpu = false, ready = false;
-  Model? model = Platform.isWindows ? Model.standard : Model.small;
+  Model? model;
   CancelToken? task;
   String status = '', search = '';
   double? progress;
@@ -49,12 +49,14 @@ class _WorkspaceState extends State<Workspace> {
 
   Future<void> _init() async {
     try {
+      model = store.defaultWriter(desktop: Platform.isWindows);
       if (await settings.exists()) {
         try {
           final json = jsonDecode(await settings.readAsString());
           model = switch (json['model']) {
             'small' => Model.small,
             'standard' => Model.standard,
+            'quality' => Model.quality,
             'extract' => null,
             _ => model,
           };

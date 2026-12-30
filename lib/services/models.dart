@@ -10,6 +10,7 @@ import '../core/models.dart';
 enum Model {
   small('轻量总结', 'Qwen2.5 0.5B'),
   standard('标准总结', 'Qwen2.5 1.5B'),
+  quality('精细总结', 'Qwen3 4B'),
   speech('语音转写', 'SenseVoice Small');
 
   const Model(this.label, this.nameTag);
@@ -36,6 +37,7 @@ const _asr =
     'csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main';
 const _small = 'qwen2.5-0.5b-instruct-q4_k_m.gguf';
 const _standard = 'qwen2.5-1.5b-instruct-q4_k_m.gguf';
+const _quality = 'Qwen3-4B-Instruct-2507-Q4_K_M.gguf';
 
 const catalog = {
   Model.small: [
@@ -57,6 +59,17 @@ const catalog = {
       [
         'https://www.modelscope.cn/models/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/master/$_standard',
         'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/$_standard',
+      ],
+    ),
+  ],
+  Model.quality: [
+    ModelFile(
+      _quality,
+      2497281120,
+      '3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597',
+      [
+        'https://www.modelscope.cn/models/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/master/$_quality',
+        'https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/$_quality',
       ],
     ),
   ],
@@ -95,6 +108,11 @@ class ModelStore {
   File local(ModelFile entry) => File(path.join(root.path, entry.file));
   File partial(ModelFile entry) => File('${local(entry).path}.part');
   String modelPath(Model model) => local(model.files.first).path;
+
+  Model defaultWriter({required bool desktop}) {
+    if (!desktop) return Model.small;
+    return installed(Model.quality) ? Model.quality : Model.standard;
+  }
 
   bool installed(Model m) => m.files.every(
     (f) => local(f).existsSync() && local(f).lengthSync() == f.bytes,

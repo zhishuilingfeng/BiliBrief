@@ -68,6 +68,7 @@ class BriefTask {
           models.modelPath(model),
           model.nameTag,
           cpuOnly: cpuOnly,
+          title: video.title,
         ).write(script.cues, script.hasTimes, token, progress);
       } on Object {
         token.check();

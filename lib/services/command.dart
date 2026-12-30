@@ -18,31 +18,39 @@ Future<int> runCommand(Directory root, List<String> args) async {
     }
   }
 
+  const writers = <String, Model?>{
+    '--light': Model.small,
+    '--standard': Model.standard,
+    '--quality': Model.quality,
+    '--extract': null,
+  };
+  final flags = args.skip(2).toSet();
+  final selected = flags.where(writers.containsKey);
   if (args.length < 2 ||
       !args[1].toLowerCase().endsWith('.md') ||
-      args.skip(2).any((v) => !['--light', '--cpu', '--extract'].contains(v))) {
+      selected.length > 1 ||
+      flags.any((v) => v != '--cpu' && !writers.containsKey(v))) {
     log(
-      'bilibrief --summarize <URL|file> <new.md> [--light] [--cpu] [--extract]',
+      'bilibrief --summarize <URL|file> <new.md> [--light|--standard|--quality|--extract] [--cpu]',
     );
     return 64;
   }
   final target = File(args[1]).absolute;
   if (await target.exists() || !await target.parent.exists()) return 73;
   final token = CancelToken();
+  final store = ModelStore(Directory(p.join(root.path, 'models')));
   final job = BriefTask(
-    ModelStore(Directory(p.join(root.path, 'models'))),
+    store,
     Directory(p.join(root.path, 'temp')),
     token,
     (s, f) {
       if (f == null) log(s);
     },
     (model) async => throw BriefError('请先在本机模型页安装 ${model.nameTag}。'),
-    selected: args.contains('--extract')
-        ? null
-        : args.contains('--light')
-        ? Model.small
-        : Model.standard,
-    cpuOnly: args.contains('--cpu'),
+    selected: selected.isEmpty
+        ? store.defaultWriter(desktop: true)
+        : writers[selected.single],
+    cpuOnly: flags.contains('--cpu'),
   );
   try {
     final input = args.first;

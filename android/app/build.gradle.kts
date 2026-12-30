@@ -1,7 +1,17 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// Local maintainers may supply an untracked key.properties file. The
+// workflow uses only a disposable CI key. Published APKs are signed offline.
+val releaseProperties = Properties()
+val releaseConfig = rootProject.file("key.properties")
+if (releaseConfig.exists()) {
+    releaseConfig.inputStream().use { releaseProperties.load(it) }
 }
 
 android {
@@ -28,11 +38,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (releaseConfig.exists()) {
+            create("distribution") {
+                storeFile = rootProject.file(releaseProperties.getProperty("storeFile"))
+                storePassword = releaseProperties.getProperty("storePassword")
+                keyAlias = releaseProperties.getProperty("keyAlias")
+                keyPassword = releaseProperties.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (releaseConfig.exists()) "distribution" else "debug"
+            )
         }
     }
 }

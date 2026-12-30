@@ -20,15 +20,17 @@ Future<void> main(List<String> args) async {
       final i = line.indexOf(' ');
       if (i < 0) continue;
       final time = parseTime(line.substring(0, i));
-      if (time == null)
+      if (time == null) {
         throw const FormatException('Expected one timestamped line per cue.');
+      }
       cues.add(Cue(time, time + 1, line.substring(i + 1)));
     }
   }
   final s =
       await LocalWriter(
         args.first,
-        'Qwen2.5',
+        args.first.contains('Qwen3') ? 'Qwen3' : 'Qwen2.5',
+        title: Platform.environment['BRIEF_TITLE'] ?? '',
         cpuOnly: args.contains('cpu'),
       ).write(
         cues,
