@@ -73,7 +73,10 @@ class LocalWriter {
           i / (batches.length + 1),
         );
         final labels = <String, JsonMap>{
-          for (var j = 0; j < group.length; j++) '片段${j + 1}': _text(96),
+          for (var j = 0; j < group.length; j++) ...{
+            if (timed) '标题${j + 1}': _text(30),
+            '笔记${j + 1}': _text(90),
+          },
         };
         final input = [
           for (var j = 0; j < group.length; j++)
@@ -83,17 +86,20 @@ class LocalWriter {
           llm,
           token,
           labels,
-          '逐段提炼知识点，每个片段仅写一句 15 到 38 字的中文小结。请改写为客观的书面语，'
-          '先找出中心概念，再说明作用或原理。忽略寒暄、课程资料和难辨的数字。'
-          '例子要保留成立条件，不能推广为普遍规律。只提炼核心内容，不要逐句翻译。',
+          '逐段整理材料。${timed ? "标题用8至18字概括正在讨论的话题，不带编号和标点。" : ""}'
+          '笔记用一个中文短句写清该段展示的具体方法或观点。'
+          '保留范围、否定、可能性和前提。举例时写明这是例子，不能把特例写成定律。'
+          '语音可能有误，不推算数字，不猜测原因。听不清的推论改写成这段探讨的问题。',
           input,
         );
         for (var j = 0; j < group.length; j++) {
-          final raw = reply['片段${j + 1}'];
           final item = group[j];
-          final value = _line(raw, item.text, single: true);
+          final value = _line(reply['笔记${j + 1}'], item.text, single: true);
           condensed.add(Section(item.ms, value));
-          moments.add(Highlight(item.ms, value));
+          if (timed) {
+            final topic = _line(reply['标题${j + 1}'], value, single: true);
+            moments.add(Highlight(item.ms, topic));
+          }
         }
       }
       token.check();
@@ -137,8 +143,9 @@ class LocalWriter {
         llm,
         token,
         {for (final key in keys) key: _text(92)},
-        '每一组各写一条有用的中文笔记，解释最重要的方法、原因或发现。'
-        '每条只写一个完整短句，保留原文中的否定和条件。省略开场介绍、资料、广告，不要罗列例题中的数字。',
+        '为每组各写一个简短、具体、可核对的中文要点。优先写这里采用什么方法、解决什么问题。'
+        '每条只写一句。例子要注明具体背景。保留“部分”和“所有”、“能否”和“必然”等区别，不补充推理或答案。'
+        '省略开场介绍、资料、广告和例题数字。',
         [for (var i = 0; i < blocks.length; i++) '${keys[i]}：${blocks[i]}']
             .join('\n'),
       );
@@ -147,13 +154,15 @@ class LocalWriter {
       }
       if (points.isEmpty) points.add(condensed.first.text);
       progress('概括一句话结论', null);
-      final context = short ? source : points.join('\n');
+      final context = short ? source : level.map((v) => v.text).join('\n');
       final answer = await _answer(
         llm,
         token,
         {'一句话结论': _text(95)},
-        '用一句 25 至 45 字的中文陈述句概括不同部分的共同要旨。'
-        '只选一个最核心的结论，句末用句号。不要罗列细节、重复标题或说“视频介绍了”。',
+        '用一句简体中文给出整篇的核心收获，25 至 45 字，以句号结束。'
+        '教程或课程应说明用哪些主要方法可以理解或解决什么问题。'
+        '其他材料概括作者的核心发现或主张。只概括有多段支持的内容，'
+        '不要把单个例子或疑问改成必然结论，不引入新的判断，不重复标题。',
         title.isEmpty ? context : '背景标题：${shorten(title, 90)}\n主要内容：\n$context',
       );
       var lead = _line(answer['一句话结论'], points.first, single: true);
@@ -168,8 +177,8 @@ class LocalWriter {
           llm,
           token,
           {'结论': _text(80)},
-          '归纳最重要的一个发现。只用一句简短的中文，限 35 字以内，句末用句号。',
-          points.join('\n'),
+          '用 35 字以内的一句中文概括核心思路和用途，勿推演新的结论，句末用句号。',
+          context,
         );
         lead = _line(concise['结论'], points.first, single: true);
         if (tooLongOrVague(lead)) {
@@ -248,7 +257,9 @@ class LocalWriter {
   static String _line(Object? value, String fallback, {bool single = false}) {
     if (value is! String) return representative(fallback);
     final v = cleanLine(value).replaceFirst(
-      RegExp(r'^(?:(?:结论|片段\s*\d+|要点\s*\d*)\s*[：:]\s*|[-•]\s*)'),
+      RegExp(
+        r'^(?:(?:一句话结论|结论|第\s*\d+\s*组|(?:笔记|标题|片段|要点)\s*\d*)\s*[：:]\s*|[-•]\s*)',
+      ),
       '',
     );
     if (v.length < 3 ||
@@ -288,7 +299,7 @@ List<List<Section>> groupSections(List<Section> sections, int limit) {
   var length = 0;
   for (final s in sections) {
     if (current.isNotEmpty &&
-        (current.length >= 5 || length + s.text.length + 8 > limit)) {
+        (current.length >= 3 || length + s.text.length + 8 > limit)) {
       result.add(current);
       current = [];
       length = 0;

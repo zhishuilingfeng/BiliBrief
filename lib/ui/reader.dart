@@ -207,7 +207,9 @@ class Reader extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               note.video.ref != null
-                  ? '点击时间跳到 B 站对应片段'
+                  ? note.cues.isEmpty
+                        ? '点击时间跳到 B 站对应片段'
+                        : '点击时间回看视频，点击右侧图标核对原文'
                   : note.cues.isEmpty
                   ? '保留自原笔记的时间标记'
                   : '点击时间查看对应原文',
@@ -250,6 +252,13 @@ class Reader extends StatelessWidget {
                           style: const TextStyle(fontSize: 15, height: 1.7),
                         ),
                       ),
+                      if (note.video.ref != null && note.cues.isNotEmpty)
+                        IconButton(
+                          tooltip: '核对 ${timestamp(h.ms)} 原文',
+                          icon: const Icon(IconsB.article, size: 19),
+                          color: c.onSurfaceVariant,
+                          onPressed: () => _text(context, h.ms),
+                        ),
                     ],
                   ),
                 ),

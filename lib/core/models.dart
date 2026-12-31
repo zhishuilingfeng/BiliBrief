@@ -12,6 +12,9 @@ class VideoRef {
 
   Uri link([int? ms]) {
     if (!valid) throw const BriefError('视频编号或分 P 无效。');
+    if (page == 1 && ms == null) {
+      return Uri.https('www.bilibili.com', '/video/$id/');
+    }
     return Uri.https('www.bilibili.com', '/video/$id/', {
       if (page > 1) 'p': '$page',
       if (ms != null) 't': '${ms.clamp(0, 86400000) ~/ 1000}',

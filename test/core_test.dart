@@ -16,6 +16,10 @@ void main() {
   Future<Uri> never(Uri uri) => throw StateError('unexpected network request');
   test('BV, av and selected multi-part links', () async {
     expect((await resolveVideo('BV1zx411g7gq', never)).id, 'BV1zx411g7gq');
+    expect(
+      const VideoRef('BV1zx411g7gq').link().toString(),
+      'https://www.bilibili.com/video/BV1zx411g7gq/',
+    );
     expect((await resolveVideo('AV170001', never)).id, 'av170001');
     final v = await resolveVideo(
       '【课程】 https://m.bilibili.com/video/BV1zx411g7gq/?p=3&from=share，打开',

@@ -39,6 +39,7 @@ $job.ExitCode
 
 - `test/core_test.dart` 验证链接、分 P、字幕格式、时间、Markdown 往返、重采样和本地笔记库。
 - `test/pipeline_test.dart` 使用内存中的模拟响应验证字幕优先级、回退、模型完整性和分段覆盖。
+- `test/offline_test.dart` 验证无模型时的跨设备笔记往返、中文路径、批处理防覆盖及取消任务。
 - `test/view_test.dart` 在宽度 320、390、768、1024 和 1440 下检查主界面、阅读、原文定位与模型设置。可传入 `BRIEF_FONT` 和 `BRIEF_SHOTS` 两个 dart-define 保存本地截图。这些是 Flutter 组件测试，不代表真机测试。
 - `dart run tool/check_download.dart` 只下载小型词表，检查完整下载和断点续传。`dart run tool/check_video.dart <链接>` 查询公开元数据、字幕或可用音轨数量。这两个网络测试不随默认测试运行。
 - `dart run tool/check_ai.dart <GGUF路径> [cpu]` 使用内置原创示例在本地推理。`tool/check_speech.dart` 可单独验证语音模型。独立 Dart 进程需能找到对应的原生运行库。

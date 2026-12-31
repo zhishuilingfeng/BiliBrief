@@ -1,12 +1,16 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:bilibrief/core/example.dart';
+import 'package:bilibrief/core/models.dart';
 import 'package:bilibrief/main.dart';
+import 'package:bilibrief/ui/reader.dart';
 import 'package:bilibrief/ui/workspace.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Scaffold;
 
 const shot = String.fromEnvironment('BRIEF_SHOTS');
 const font = String.fromEnvironment('BRIEF_FONT');
@@ -40,6 +44,46 @@ void main() {
         'Phosphor',
       )..addFont(rootBundle.load('assets/icons/Phosphor.ttf'))).load();
     }
+  });
+  testWidgets('Check a linked video moment locally without opening Bilibili', (
+    tester,
+  ) async {
+    final view = tester.view;
+    view.devicePixelRatio = 1;
+    view.physicalSize = const Size(320, 720);
+    addTearDown(view.resetDevicePixelRatio);
+    addTearDown(view.resetPhysicalSize);
+    final sample = sampleNote();
+    final note = Note(
+      id: 'linked',
+      video: const VideoInfo(
+        title: '测试视频',
+        ref: VideoRef('BV1zx411g7gq', page: 2),
+      ),
+      summary: sample.summary,
+      source: '字幕',
+      created: sample.created,
+      cues: sample.cues,
+    );
+    await tester.pumpWidget(
+      BriefApp(
+        home: Scaffold(
+          body: Reader(note, notice: (_) {}, remove: null, retry: null),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final verify = find.byTooltip('核对 00:31 原文');
+    await tester.ensureVisible(verify);
+    await tester.tap(verify);
+    await tester.pumpAndSettle();
+    expect(find.text('从头查看'), findsOneWidget);
+    expect(find.textContaining('00:31    第二步是核对'), findsOneWidget);
+    expect(find.textContaining('00:00    同一页笔记'), findsNothing);
+    await tester.tap(find.text('从头查看'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('00:00    同一页笔记'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
   for (final width in [320.0, 390.0, 768.0, 1024.0, 1440.0]) {
     testWidgets('Compose, reader, original text and model settings at $width', (
